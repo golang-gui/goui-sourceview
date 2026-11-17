@@ -18,6 +18,10 @@ SourceView v0.6.0 的核心包导入 `github.com/golang-gui/goui-sourceview/sour
 依赖 GOUI v0.8.0，无需工作区。安装可用
 `go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.0`；旧版按各自包布局使用。
 
+当前开发检出的 SharedPopover 接入要求本地 GOUI `763e5e1`，需双仓工作区；
+已发布 SourceView v0.6.0 与 GOUI v0.8.0 的独立安装不包含该新接口迁移，
+条件与验证见 [适配记录](../../../doc/PlanGOUISharedPopover.md)。
+
 普通界面由 GOUI gui / ui 提供。SourceView 只为需要源码编辑能力的区域增加依赖。
 
 当前 SourceViewView 按 GOUI 新声明契约只实现 WidgetView 的 Mount／Update／Unmount；

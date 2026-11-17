@@ -94,7 +94,7 @@ func TestLanguageAndDocumentCompletions(t *testing.T) {
 }
 
 type closingPopup struct {
-	gui.Popover
+	gui.SharedPopover
 	onClose func()
 }
 

@@ -33,6 +33,7 @@ import (
 
 	source "github.com/golang-gui/goui-sourceview/sourceview"
 	"github.com/golang-gui/goui/core/geometry"
+	"github.com/golang-gui/goui/core/signal"
 	"github.com/golang-gui/goui/gui"
 	"github.com/golang-gui/goui/layout"
 	"github.com/golang-gui/goui/mlang"
@@ -174,7 +175,15 @@ func main() {
 	}
 	phase, index := 0, 0
 	scale := float32(1)
-	var menu gui.Popover
+	var menu gui.PopoverTarget
+	var observation signal.Handle
+	stopObserving := func() {
+		if observation != nil {
+			observation.Disconnect()
+			observation = nil
+		}
+	}
+	defer stopObserving()
 	var enabled []bool
 	menuFrames, previousMenuFrame := 0, 0
 	var menuAllocation []geometry.Rectangle
@@ -268,12 +277,16 @@ func main() {
 		case 3:
 			check(len(win.Popovers()) == 1, "context menu not open")
 			menu = win.Popovers()[0]
-			menu.ConnectFrame(func(time.Time) { menuFrames++ })
+			stopObserving()
+			observation = signal.Handles{
+				menu.Widget().Root().ConnectFrame(func(time.Time) { menuFrames++ }),
+				menu.ConnectClosed(stopObserving),
+			}
 			phase++
 		case 4:
 			must(mlang.SetLanguage(languages[index].Tag))
 			menuAllocation = nil
-			must(menu.RequestPaint())
+			must(menu.Widget().Root().RequestPaint())
 			phase++
 		case 5:
 			entry := languages[index]
@@ -300,7 +313,7 @@ func main() {
 					allocation = append(allocation, label.Snapshot().Bounds)
 				}
 			})
-			must(menu.RequestPaint())
+			must(menu.Widget().Root().RequestPaint())
 			if previousMenuFrame == menuFrames {
 				return
 			}

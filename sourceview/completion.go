@@ -64,7 +64,7 @@ type completionSession struct {
 	prefix            string
 	items             []Completion
 	index             int
-	popup             gui.Popover
+	popup             gui.SharedPopover
 	list              *controls.CompletionList
 	panel             *controls.CompletionPanel
 	shown             bool
@@ -349,7 +349,7 @@ func (v *SourceView) presentCompletions(state operationState, epoch uint64, c Co
 	s.list = newCompletionList(v, s)
 	s.panel = controls.NewCompletionPanel(s.list)
 	position.X -= s.panel.Inset() - controls.CompletionInset
-	s.popup = gui.NewTransientPopover(v)
+	s.popup = gui.NewSharedPopover(v)
 	s.popup.SetStyleName("sourceview.completion")
 	s.popup.SetWidget(s.panel)
 	s.popup.SetPosition(position)
@@ -365,6 +365,9 @@ func (v *SourceView) presentCompletions(state operationState, epoch uint64, c Co
 	if err != nil {
 		if v.completion == s {
 			v.closeCompletion()
+		}
+		if errors.Is(err, gui.ErrPopoverSuperseded) {
+			return nil
 		}
 		return err
 	}

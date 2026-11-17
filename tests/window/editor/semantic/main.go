@@ -187,7 +187,7 @@ func main() {
 	}
 	ready := func() bool { return published > 0 && result.Snapshot.Revision == doc.Revision() }
 	stage, targetPublications := 0, 0
-	var kept gui.Popover
+	var kept gui.PopoverTarget
 	done := false
 	deadline := time.Now().Add(30 * time.Second)
 	timer := app.NewTimer()

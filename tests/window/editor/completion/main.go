@@ -46,6 +46,7 @@ import (
 	"github.com/golang-gui/goui-sourceview/language"
 	source "github.com/golang-gui/goui-sourceview/sourceview"
 	"github.com/golang-gui/goui/core/geometry"
+	"github.com/golang-gui/goui/core/signal"
 	"github.com/golang-gui/goui/gui"
 	"github.com/golang-gui/goui/layout"
 	"github.com/golang-gui/goui/platform/events"
@@ -84,7 +85,7 @@ func role(info gui.WidgetInfo, wanted gui.Role) gui.WidgetInfo {
 	return gui.WidgetInfo{}
 }
 
-func candidates(popup gui.Popover) gui.WidgetInfo {
+func candidates(popup gui.PopoverTarget) gui.WidgetInfo {
 	return role(popup.Widget().Snapshot(), "completion-list")
 }
 
@@ -221,8 +222,16 @@ func main() {
 		verifyNavigation(app, win, v, doc, key, probe, *dark)
 		return
 	}
-	var popup gui.Popover
-	var observed gui.Popover
+	var popup gui.PopoverTarget
+	var observed gui.PopoverTarget
+	var observation signal.Handle
+	stopObserving := func() {
+		if observation != nil {
+			observation.Disconnect()
+			observation = nil
+		}
+	}
+	defer stopObserving()
 	popupFrames := 0
 	var initialWidth float32
 	complete := false
@@ -244,9 +253,15 @@ func main() {
 		popup = win.Popovers()[0]
 		check(popup != nil && win.Focused() && v.Focused() && probe.scale > 0, "native popup/focus/painter not ready")
 		if observed != popup {
+			stopObserving()
 			observed, popupFrames = popup, 0
-			popup.ConnectFrame(func(time.Time) { popupFrames++ })
-			must(popup.RequestPaint())
+			// 借用实际普通 Popover 的 Root；显示结束即断开，不能销毁共享缓存。
+			host := popup.Widget().Root()
+			observation = signal.Handles{
+				host.ConnectFrame(func(time.Time) { popupFrames++ }),
+				popup.ConnectClosed(stopObserving),
+			}
+			must(host.RequestPaint())
 			return
 		}
 		// ConnectFrame 在绘制之前通知；下一个定时器回调再读取已完成帧的几何。
@@ -379,7 +394,7 @@ func main() {
 	}
 }
 
-func verifyCornerPixels(popup gui.Popover, info gui.WidgetInfo) {
+func verifyCornerPixels(popup gui.PopoverTarget, info gui.WidgetInfo) {
 	root := popup.Widget()
 	im, err := gui.RenderWidget(root, 2)
 	must(err)
@@ -414,7 +429,7 @@ func verifyNavigation(app gui.Application, win gui.Window, v *source.SourceView,
 	defer handle.Disconnect()
 	start := strings.Index(original, "truffle")
 	primary, _ := gui.ModPrimary.Resolve()
-	var popup gui.Popover
+	var popup gui.PopoverTarget
 	var steps []func() bool
 	next := func(f func()) { steps = append(steps, func() bool { f(); return true }) }
 	ready := func() bool {

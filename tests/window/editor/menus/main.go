@@ -28,6 +28,7 @@ import (
 
 	source "github.com/golang-gui/goui-sourceview/sourceview"
 	"github.com/golang-gui/goui/core/geometry"
+	"github.com/golang-gui/goui/core/signal"
 	"github.com/golang-gui/goui/gui"
 	"github.com/golang-gui/goui/mlang"
 	"github.com/golang-gui/goui/platform/events"
@@ -51,7 +52,7 @@ type menuRow struct {
 	labels []gui.WidgetInfo
 }
 
-func rows(p gui.Popover) []menuRow {
+func rows(p gui.PopoverTarget) []menuRow {
 	var result []menuRow
 	var walk func(gui.Widget)
 	walk = func(w gui.Widget) {
@@ -109,9 +110,17 @@ func main() {
 		}
 	}
 	open := func() { key(events.KeyF10, events.ModifierShift) }
-	var popup gui.Popover
-	var retained gui.Popover
-	var observed gui.Popover
+	var popup gui.PopoverTarget
+	var retained gui.PopoverTarget
+	var observed gui.PopoverTarget
+	var observation signal.Handle
+	stopObserving := func() {
+		if observation != nil {
+			observation.Disconnect()
+			observation = nil
+		}
+	}
+	defer stopObserving()
 	frames, previousFrame := 0, 0
 	var previousLayout []geometry.Rectangle
 	var longWidth float32
@@ -128,10 +137,14 @@ func main() {
 			return false
 		}
 		if observed != popup {
+			stopObserving()
 			observed, frames, previousFrame, previousLayout = popup, 0, 0, nil
-			popup.ConnectFrame(func(time.Time) { frames++ })
+			observation = signal.Handles{
+				popup.Widget().Root().ConnectFrame(func(time.Time) { frames++ }),
+				popup.ConnectClosed(stopObserving),
+			}
 		}
-		must(popup.RequestPaint())
+		must(popup.Widget().Root().RequestPaint())
 		if frames == previousFrame {
 			return false
 		}

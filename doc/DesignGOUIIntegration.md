@@ -4,7 +4,9 @@
 > 投影、几何、片段和 GOUI ParagraphLayout 的方案。当前对应实现位于本仓 internal/text、
 > internal/view；下文带日期的 GOUI 源码与版本记录保留为历史依据，不能作为继续调用旧实现的契约。
 
-> 当前公开依赖接入基线：GOUI v0.8.0（`bc47eb006836fce9fed3cfe695f6345995513199`）；
+> 当前开发检出按本地 GOUI `763e5e1` 的 SharedPopover 契约联调（第 13 节）；
+> go.mod 仍声明正式 GOUI v0.8.0，尚不包含这些新接口。已发布 v0.6.0 的公开依赖基线为
+> GOUI v0.8.0（`bc47eb006836fce9fed3cfe695f6345995513199`）；
 > 四边 Padding、局部选区绑定和文件对话框适配见第 9–10 节，圆角迁移见第 11 节，
 > 类型化输入、Surface 和共享瞬态面正式依赖见第 12 节。
 > 以下较早的版本、提案及验收记录按各自日期保留，不代表当前最低依赖。
@@ -267,3 +269,20 @@ SourceView 继续报告内容范围与延迟布局结果，不在 Measure 阶段
 所有正式依赖检查和本轮窗口程序构建均关闭工作区；保留已有忽略的工作区供按需双仓开发。
 SourceView v0.6.0 已发布新包布局，可直接使用发布模块，无需 SourceView 或 GOUI 工作区。
 依赖迁移见[升级记录](PlanGOUIV080.md)，后续三端原生复验与输入边界见[发布验收](PlanReleaseV060Ready.md)。
+
+
+## 13. SharedPopover 与普通 Popover 缓存（2026-11-17）
+
+本地 GOUI `763e5e10a894c67fc43ad99ac5ed4bfa0e115081` 已将实际宿主收敛为普通
+Popover；Surface 的共享槽仅负责缓存与客户端仲裁，不再另建共享 Root。
+SharedPopover 是轻量客户端，新增 SetAnchor；本仓补全按视图/会话管理锚点与关闭，
+只迁移构造和字段，不在 SourceView 建立缓存、原生宿主或平台输入分支。
+
+Surface.Popovers 返回单次显示的 PopoverTarget。窗口用例通过内容 Root 借用帧观察，
+在目标关闭时断开；保留输入、语义、几何、像素和选区历史的原有断言。
+抢占取消按 ErrPopoverSuperseded 处理，原生错误保持可观测。设计取舍与回归见
+[补全设计](DesignCompletion.md)、[本轮适配](PlanGOUISharedPopover.md)。
+
+本轮只修改 SourceView。依赖顺序为 GOUI 本地契约 → SourceView 接入 → 窗口验证；
+两仓通过不提交的 go.work 联调，go.mod 不写本机 replace 或不可获取版本。
+当前新接口尚不在 GOUI v0.8.0，GOWORK=off 的失败单列为依赖缺口，不能计为独立构建通过。

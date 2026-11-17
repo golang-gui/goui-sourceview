@@ -8,6 +8,14 @@ The examples use Modern and request
 
 ## Setup / 环境准备
 
+This development checkout requires the unpublished SharedPopover API from local GOUI
+`763e5e1` and an uncommitted workspace containing both repositories. The released
+SourceView v0.6.0 examples use GOUI v0.8.0 independently; the version requirements below
+refer to that release. See the [migration record](../doc/PlanGOUISharedPopover.md).
+
+当前开发检出需本地 GOUI `763e5e1` 的 SharedPopover API 与不提交的双仓工作区。
+已发布 v0.6.0 的示例仍可独立使用 GOUI v0.8.0；下述正式依赖说明对应发行版。
+
 Requires Go 1.24 or newer and GOUI's [desktop runtime dependencies](https://github.com/golang-gui/goui#platforms-and-dependencies).
 The module depends on GOUI v0.8.0; Go downloads it automatically. A separate GOUI
 checkout or workspace is optional for development, and `GOWORK=off` uses the

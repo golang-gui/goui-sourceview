@@ -114,7 +114,7 @@ func main() {
 	}
 	reported := 0
 	a.ConnectError(func(error) { reported++ })
-	var popup gui.Popover
+	var popup gui.PopoverTarget
 	complete := false
 	steps := []func(){
 		func() {

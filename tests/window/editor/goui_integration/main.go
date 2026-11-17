@@ -4,9 +4,10 @@
 // 初态：另一个输入框与带留白的 SourceView。自动通过正常 DispatchEvent 验证：
 // 1. FocusOnPointer=false 与 CanContainFocus=false 不被正文拖选绕过，快照反映策略。
 // 2. 恢复策略后点击聚焦，Widget.Surface 返回 owner；无 Window 管理能力也不作为正文契约。
-// 3. F2 打开补全，另一组件借用共享瞬态面后 Enter 正常插入 LF，不能接受旧候选。
-// 4. 撤销、重开补全、销毁旧 presenter、接受并撤销，连续三轮不遗留可见弹窗。
-// 5. F6 跳转与 F7 查找打开子输入，Escape 返回正文，检查 Surface 字段迁移后的子树与焦点。
+// 3. F2 打开补全，另一共享客户端替换后 Enter 正常插入 LF，旧目标拒绝输入。
+// 4. 撤销、重开补全、清理旧客户端、接受并撤销；三轮使用同一个普通 Popover Root。
+// 5. Closed 回调打开第三个客户端时，补全正常取消且不报告错误，之后仍可正常重开。
+// 6. F6 跳转与 F7 查找打开子输入，Escape 返回正文，检查子树与焦点。
 // 不访问剪贴板、文件或全局设置；使用独立原创样本，重启复位。20 秒超时/提前退出为失败。
 // 成功输出 PASS 后自动退出；关闭主窗口也退出。模拟输入不替代真实 Alt/Option 或 IME 验收。
 package main
@@ -49,7 +50,7 @@ func hasRole(info gui.WidgetInfo, role gui.Role) bool {
 	}
 	return false
 }
-func completion(win gui.Window) gui.Popover {
+func completion(win gui.Window) gui.PopoverTarget {
 	for _, popup := range win.Popovers() {
 		if hasRole(popup.Widget().Snapshot(), "completion-list") {
 			return popup
@@ -111,7 +112,9 @@ func main() {
 		must(win.DispatchEvent(events.PointerEvent{EventType: events.PointerUp, Position: point, Button: events.PointerButtonLeft}))
 	}
 	stage, rounds, done := 0, 0, false
-	var old gui.Popover
+	var old gui.PopoverTarget
+	var foreign gui.SharedPopover
+	var sharedRoot gui.Root
 	timer := app.NewTimer()
 	defer timer.Stop()
 	deadline := time.Now().Add(20 * time.Second)
@@ -145,11 +148,22 @@ func main() {
 			if old == nil {
 				return
 			}
-			foreign := gui.NewTransientPopover(other)
-			foreign.SetWidget(gui.NewLabel("Another component owns the transient slot"))
+			root := old.Widget().Root()
+			_, ordinary := root.(gui.Popover)
+			check(ordinary, "shared content Root is not the cached ordinary Popover")
+			if sharedRoot == nil {
+				sharedRoot = root
+			}
+			check(root == sharedRoot, "reopening completion replaced the Surface cached Root")
+			foreign = gui.NewSharedPopover(other)
+			foreign.SetWidget(gui.NewLabel("Another component owns the shared slot"))
+			closed := 0
+			connection := old.ConnectClosed(func() { closed++ })
 			must(foreign.Show())
-			check(!old.Visible() && completion(win) == nil, "completion remained visible after shared replacement")
-			foreign.Destroy()
+			connection.Disconnect()
+			check(!old.Visible() && old.Widget() == nil && closed == 1 && completion(win) == nil, "completion target did not expire exactly once")
+			check(foreign.Widget().Root() == sharedRoot, "foreign client did not reuse the ordinary Popover Root")
+			foreign.Hide()
 			key(events.KeyEnter, 0)
 			check(doc.Text() == "tr\n", "hidden completion consumed Enter after shared replacement")
 			key(events.KeyZ, primary)
@@ -161,8 +175,11 @@ func main() {
 			if current == nil {
 				return
 			}
-			old.Destroy()
-			check(current.Visible() && len(win.Popovers()) == 1, "old presenter destroyed a newer completion")
+			check(old.DispatchEvent(events.KeyEvent{EventType: events.KeyDown, Key: events.KeyEnter}) != nil, "expired target accepted input")
+			foreign.SetStyleName("expired-client-style")
+			foreign.Hide()
+			foreign.Destroy()
+			check(current.Visible() && len(win.Popovers()) == 1 && completion(win) == current && current.Widget().Root() == sharedRoot && current.StyleName() == "sourceview.completion" && doc.Text() == "tr", "old client or target changed the newer completion")
 			key(events.KeyEnter, 0)
 			check(doc.Text() == "true", "fresh completion did not accept expected JSON candidate")
 			key(events.KeyZ, primary)
@@ -174,17 +191,44 @@ func main() {
 				stage++
 			}
 		case 4:
+			first, replacement := gui.NewSharedPopover(other), gui.NewSharedPopover(other)
+			first.SetWidget(gui.NewLabel("Reentrant close origin"))
+			replacement.SetWidget(gui.NewLabel("Reentrant close winner"))
+			connection := first.ConnectClosed(func() { must(replacement.Show()) })
+			must(first.Show())
+			key(events.KeyF2, 0)
+			connection.Disconnect()
+			check(replacement.Visible() && replacement.Widget().Root() == sharedRoot && completion(win) == nil && doc.Text() == "tr", "superseded completion displaced the reentrant winner")
+			first.Destroy()
+			check(replacement.Visible(), "old client cleanup closed the reentrant winner")
+			replacement.Destroy()
+			key(events.KeyEnter, 0)
+			check(doc.Text() == "tr\n", "canceled completion intercepted normal Enter")
+			key(events.KeyZ, primary)
+			key(events.KeyF2, 0)
+			stage++
+		case 5:
+			current := completion(win)
+			if current == nil {
+				return
+			}
+			check(current.Widget().Root() == sharedRoot, "cancellation discarded the cached Root")
+			key(events.KeyEnter, 0)
+			check(doc.Text() == "true", "completion could not recover after cancellation")
+			key(events.KeyZ, primary)
+			stage++
+		case 6:
 			key(events.KeyF6, 0)
 			check(!v.Focused() && v.ContainsFocus() && win.FocusedWidget().Surface() == win, "go-to panel host/focus failed")
 			stage++
-		case 5:
+		case 7:
 			check(win.FocusedWidget().Rect().Width > 0, "go-to panel was not allocated")
 			key(events.KeyEscape, 0)
 			check(v.Focused(), "go-to Escape did not restore editor focus")
 			key(events.KeyF7, 0)
 			check(!v.Focused() && v.ContainsFocus(), "find did not focus its input")
 			stage++
-		case 6:
+		case 8:
 			key(events.KeyEscape, 0)
 			check(v.Focused() && len(win.Popovers()) == 0 && doc.Text() == "tr", "final editor state changed")
 			done = true

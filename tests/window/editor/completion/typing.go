@@ -39,7 +39,7 @@ func verifyTyping(app gui.Application, win gui.Window, v *source.SourceView, doc
 	original := doc.Text()
 	start := strings.Index(original, "truffle")
 	primary, _ := gui.ModPrimary.Resolve()
-	var popup gui.Popover
+	var popup gui.PopoverTarget
 	var steps []func() bool
 	next := func(f func()) { steps = append(steps, func() bool { f(); return true }) }
 	ready := func() bool {

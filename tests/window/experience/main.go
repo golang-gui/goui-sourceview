@@ -117,7 +117,7 @@ func main() {
 		pointer(events.PointerUp, button, p)
 	}
 	var point geometry.Point
-	var popup gui.Popover
+	var popup gui.PopoverTarget
 	primary, _ := gui.ModPrimary.Resolve()
 	completed := false
 	steps := []func(){

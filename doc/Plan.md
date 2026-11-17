@@ -10,6 +10,13 @@ SourceView v0.6.0 已正式发布，发布依赖为 GOUI v0.8.0。
 历史联调和依赖失败保留为当时记录，
 当前独立依赖与发布准备结果见下方最新记录，不以历史验收代替当前验证。
 
+## 本地 GOUI SharedPopover 适配（2026-11-17）
+
+按本地 GOUI `763e5e1` 将补全改为 SharedPopover 客户端，实际 Root 由 Surface 缓存普通
+Popover；迁移 PopoverTarget 枚举和帧观察，正常处理重入抢占取消。实现、反例、两仓验证、
+平台范围及未发布依赖条件见[适配记录](PlanGOUISharedPopover.md)。
+当前开发检出需要本地工作区；下方 v0.6.0 的正式依赖和发布结果保持其原有含义。
+
 ## v0.6.0 发布（2026-11-15）
 
 [正式 Release](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.0) 已公开并标记 Latest，无手工二进制附件。

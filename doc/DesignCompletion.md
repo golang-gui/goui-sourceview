@@ -9,7 +9,7 @@ Completion、CompletionContext 和 CompletionProvider 仍是真实的核心包�
 内部值算法使用结构约束直接处理核心包的候选切片，保留原有数量／大小边界、
 指针与附加编辑的副本，不增加一份无界中间候选列表。会话身份、异步取消、
 焦点与关闭回调后的修订校验、最终 ApplyEdits 留在核心包。
-补全是 SourceView 的语言和交互能力；GOUI 提供共享瞬态 Popover、事件、排版和绘制，
+补全是 SourceView 的语言和交互能力；GOUI 提供 SharedPopover、事件、排版和绘制，
 不反向依赖本模块，也不在 TextView 中添加源码特例。
 
 ## 候选与公共接口
@@ -65,17 +65,28 @@ view.SetCompletionProvider(provider)
 
 ## 弹窗与输入
 
-使用不获取原生焦点的共享瞬态非模态 Popover；键盘和 IME 保留在编辑器，继续经过
+使用不获取原生焦点的非模态 SharedPopover；键盘和 IME 保留在编辑器，继续经过
 Window.DispatchEvent 和正常 IMClient。选择列表不是菜单：打开后仍需要正常键入前缀。
 
-2026-11-14 起采用 GOUI `NewTransientPopover`，与所属 Surface 的菜单、下拉列表和
-Tooltip 共用一套原生 Popup/Painter；逻辑补全列表、候选和排版仍由本视图拥有。
-关闭/卸载销毁逻辑 presenter、释放列表排版，原生共享资源归 GOUI owner 生命周期管理。
-透明创建不支持/不可用时的 opaque 降级也交由 GOUI，不在 SourceView 重试 Show。
-另一浮层取代本次补全时通过 ConnectClosed 关闭会话，避免隐藏的候选继续截获 Enter；
-DismissRequest/Closed 的回调均校验当前会话，旧 presenter 清理不能关闭新会话。
-该接口已随 GOUI v0.8.0 发布，本仓直接依赖该版本；本地接入取舍见
-[迁移记录](PlanGOUILocalMigration.md)，正式依赖验证见[升级记录](PlanGOUIV080.md)。
+2026-11-17 按本地 GOUI `763e5e1` 迁移到 `NewSharedPopover`，会话字段为
+`gui.SharedPopover`。每个会话拥有独立的轻量客户端及列表资源；关闭/卸载 Destroy
+该客户端并释放本视图排版。客户端不实现 Root；Surface 缓存一个普通 Popover，
+拥有实际控件树、原生 Popup 和 Painter，跨菜单、下拉列表及补全切换复用。
+借用列表的 Widget.Root() 只用于宿主服务，不取得缓存所有权，不调用其 Destroy。
+当前补全客户端锚定本视图；卸载会结束会话，下一次挂载创建新会话，不持有跨窗编辑状态。
+
+另一共享客户端替换补全时，ConnectClosed 清理当前会话，避免隐藏候选截获 Enter。
+DismissRequest/Closed 均检查会话身份；旧客户端清理和过期 PopoverTarget 不得影响新会话。
+Closed 回调若显示第三个客户端，Show 的 ErrPopoverSuperseded 表示本次请求正常取消；
+仅清理仍属于本次的会话，返回 nil。原生布局、定位和创建错误仍原样交给调用方。
+透明能力协商与回退由 GOUI 完成，SourceView 不自行重试 Show 或重建缓存宿主。
+
+Surface.Popovers 的 PopoverTarget 只用于当次显示的枚举和正常输入，关闭后失效。
+窗口测试从内容的 Widget.Root() 观察帧，连接在该显示结束或程序退出时释放；
+Root 身份复用不表示旧目标可以继续使用。GOUI 两个公开概念及 SetAnchor 契约见
+[本地设计](../../goui/doc/DesignSharedPopover.md)，本仓范围与验证见[适配记录](PlanGOUISharedPopover.md)。
+这些接口尚未进入本仓声明的 GOUI v0.8.0；当前检出需本地工作区，不代表已具备独立发布条件。
+已发布 SourceView v0.6.0 的旧接入及三端记录保留为历史，不改写已发布标签。
 
 - 上下键循环切换并请求选中项滚入视口，Enter/Tab 确认当前候选；鼠标移动选择、点击确认。
   滚轮和滚动条仅浏览视口，不改变选中项或提交文本；键盘随后从原选中项继续导航。
