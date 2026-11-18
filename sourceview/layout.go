@@ -214,6 +214,13 @@ func (v *SourceView) layoutVisible(viewport geometry.Size, offset geometry.Point
 		v.closeCompletion()
 	}
 	widthChanged := v.viewport.Width != viewport.Width && v.wrap != WrapNone
+	if v.presentation != nil {
+		if hostOffset && offset != v.offset && !widthChanged && !v.pendingAnchor {
+			v.dropPresentation()
+		} else if viewport != v.viewport {
+			v.presentationResizing = true
+		}
+	}
 	if widthChanged {
 		v.layoutEpoch++
 		// Keep prior heights as estimates until current-width paragraphs are

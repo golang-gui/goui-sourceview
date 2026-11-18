@@ -12,6 +12,9 @@ import (
 type frameQueue struct {
 	root           gui.Root
 	handle         signal.Handle
+	beforePaint    signal.Handle
+	remaining      time.Duration
+	viewSpent      map[*SourceView]time.Duration
 	views          []*SourceView
 	next           int
 	analysisNext   int
@@ -28,6 +31,7 @@ func attachFrame(v *SourceView) {
 		q = &frameQueue{root: root}
 		queues[root] = q
 		q.handle = root.ConnectFrame(q.frame)
+		q.beforePaint = root.ConnectBeforePaint(q.preparePaint)
 		q.analysisTimer = gui.App.NewTimer()
 		q.analysisHandle = q.analysisTimer.ConnectTimeout(func() {
 			if !q.advanceAnalysis(time.Now().Add(2 * time.Millisecond)) {
@@ -56,12 +60,17 @@ func detachFrame(v *SourceView) {
 			q.analysisHandle.Disconnect()
 		}
 		q.handle.Disconnect()
+		q.beforePaint.Disconnect()
 		delete(queues, v.Root())
 	}
 }
 
 func (q *frameQueue) frame(_ time.Time) {
-	deadline := time.Now().Add(4 * time.Millisecond)
+	started := time.Now()
+	q.remaining = 4 * time.Millisecond
+	q.viewSpent = make(map[*SourceView]time.Duration)
+	defer func() { q.remaining -= time.Since(started) }()
+	deadline := started.Add(q.remaining)
 	seen := make(map[*Document]bool)
 	views := slices.Clone(q.views)
 	if len(views) == 0 {
@@ -75,7 +84,7 @@ func (q *frameQueue) frame(_ time.Time) {
 			continue
 		}
 		until := minTime(deadline, time.Now().Add(2*time.Millisecond))
-		v.layoutStep(until)
+		viewStarted := time.Now()
 		v.columnStep(until)
 		v.report(v.prepareInlineSuggestion())
 		if v.mounted && !v.Destroyed() {
@@ -86,6 +95,7 @@ func (q *frameQueue) frame(_ time.Time) {
 			v.specialCharacterStep(until)
 		}
 		if !v.mounted || v.Root() != q.root || v.Destroyed() {
+			q.viewSpent[v] = time.Since(viewStarted)
 			continue
 		}
 		if activeFocus(v) && v.blink != nil && !v.blink.Active() {
@@ -99,6 +109,7 @@ func (q *frameQueue) frame(_ time.Time) {
 			}
 		}
 		v.prepareMinimap()
+		q.viewSpent[v] = time.Since(viewStarted)
 		if v.minimapPending() && v.projection == nil {
 			if q.analysisTimer != nil {
 				q.requestAnalysis()
@@ -151,6 +162,27 @@ func (q *frameQueue) frame(_ time.Time) {
 			d.requestWork()
 		}
 	}
+}
+
+// Layout has now supplied this frame's viewport. Native drawing preparation
+// consumes the remainder of the same root/view soft budgets; it never reruns
+// allocation. Height/anchor changes request ordinary layout on the next frame.
+func (q *frameQueue) preparePaint() {
+	deadline := time.Now().Add(max(0, q.remaining))
+	views := slices.Clone(q.views)
+	if len(views) == 0 {
+		return
+	}
+	start := (q.next + len(views) - 1) % len(views)
+	for i := range views {
+		v := views[(start+i)%len(views)]
+		if !v.mounted || v.Destroyed() || v.Root() != q.root || !visible(v) {
+			continue
+		}
+		until := minTime(deadline, time.Now().Add(max(0, 2*time.Millisecond-q.viewSpent[v])))
+		v.layoutStep(until)
+	}
+	q.remaining = 0
 }
 
 func minTime(a, b time.Time) time.Time {

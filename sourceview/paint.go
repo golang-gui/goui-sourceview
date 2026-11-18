@@ -18,6 +18,25 @@ func (v *SourceView) Paint(p gui.Painter) {
 	if v.context == nil || v.mounted && v.observed != v.document.model.Revision() {
 		return
 	}
+	v.ensureMetrics()
+	v.updateGutter()
+	if v.paintPresentation(p) {
+		v.paintMinimap(p)
+		return
+	}
+	if v.Destroyed() || v.context == nil {
+		return
+	}
+	frame := v.beginPresentation(p)
+	v.paintContents(&presentationPainter{Painter: p, frame: frame})
+	v.endPresentation(frame)
+	if !v.Destroyed() && v.context != nil {
+		v.paintMinimap(p)
+	}
+}
+
+func (v *SourceView) paintContents(p gui.Painter) {
+	bounds := geometry.Rect(0, 0, v.Rect().Width, v.Rect().Height)
 	// End first-allocation preparation when painting begins. Keep it for
 	// a zero-size allocation, whose first usable viewport has not arrived yet.
 	if v.Rect().Width > 0 && v.Rect().Height > 0 && v.initializingViewport() {
@@ -190,7 +209,6 @@ func (v *SourceView) Paint(p gui.Painter) {
 		p.Restore()
 		p.DrawLine(geometry.Point{X: v.gutter - .5}, geometry.Point{X: v.gutter - .5, Y: bounds.Height}, 1, graphics.ColorOf(v.colors.Border))
 	}
-	v.paintMinimap(p)
 }
 
 func (v *SourceView) paintRange(p gui.Painter, item *paragraph, line TextRange, origin geometry.Point, r TextRange, c color.NRGBA) {

@@ -123,6 +123,10 @@ type SourceView struct {
 	layoutEpoch                uint64
 	frameLayout, layoutPending bool
 	initialLayout              *viewportInitialization
+	presentation               *presentationFrame
+	presentationResizing       bool
+	presentationStyle          uint64
+	presentationParts          [14]color.NRGBA
 	tick                       uint64
 	anchor                     viewportAnchor
 	anchorRevision             uint64
@@ -710,7 +714,7 @@ func (v *SourceView) mount() {
 	if v.foldRevision != v.document.model.Revision() || v.foldDefinition != v.document.definition {
 		v.clearFolds()
 	}
-	v.context = gui.App.Typography()
+	v.context = presentationContext{gui.App.Typography()}
 	state := v.operationState()
 	v.document.acquire(v)
 	if !state.valid(v) || !v.mounted || v.Destroyed() {

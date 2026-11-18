@@ -614,6 +614,7 @@ func TestFrameLayoutRotatesViews(t *testing.T) {
 	q := &frameQueue{views: []*SourceView{a, b}}
 	for range 4 {
 		q.frame(time.Now())
+		q.preparePaint()
 	}
 	if len(ca.requests) == 0 || len(cb.requests) == 0 {
 		t.Fatal("one busy view starved another view's layout")

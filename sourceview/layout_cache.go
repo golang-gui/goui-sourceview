@@ -31,6 +31,7 @@ type paragraph struct {
 	view.ParagraphResources
 
 	pageVersion uint64
+	pagesReady  bool
 	colorRange  TextRange
 	textStart   int
 	sourceRange TextRange
@@ -74,6 +75,7 @@ type paragraphStyle struct {
 }
 
 func (v *SourceView) dropLayouts() {
+	v.dropPresentation()
 	v.layoutEpoch++
 	v.layoutPending = false
 	v.initialLayout = nil
@@ -479,10 +481,21 @@ func (v *SourceView) pruneLayouts(keep layoutKey) {
 			widths++
 		}
 	}
-	bytes := 0
-	for _, p := range v.layouts {
-		bytes += len(p.text)
+	cost := func() (bytes, retained int) {
+		for _, p := range v.layouts {
+			bytes += len(p.text)
+		}
+		if frame := v.presentation; frame != nil {
+			for l := range frame.layouts {
+				if l.retired {
+					retained++
+					bytes += len(l.TextLayout.Text())
+				}
+			}
+		}
+		return
 	}
+	bytes, retained := cost()
 	epoch := v.layoutEpoch
 	first, last := v.visibleRows()
 	width := v.paragraphWidth()
@@ -506,7 +519,7 @@ func (v *SourceView) pruneLayouts(keep layoutKey) {
 		_, shown := v.visibleLines.Index(p.row)
 		return shown && (p.row >= first && p.row <= last || p.row >= revealFirst && p.row <= revealLast || p.row == anchor)
 	}
-	for widths > 2 || len(v.layouts) > maxLayouts || bytes > 8*1024*1024 && len(v.layouts) > 1 {
+	for widths > 2 || len(v.layouts)+retained > maxLayouts || bytes > 8*1024*1024 && len(v.layouts) > 1 {
 		var oldest layoutKey
 		var found bool
 		for key, p := range v.layouts {
@@ -528,12 +541,14 @@ func (v *SourceView) pruneLayouts(keep layoutKey) {
 		if oldest.sameText(keep) {
 			widths--
 		}
-		bytes -= len(p.text)
 		delete(v.layouts, oldest)
 		p.ParagraphResources.Destroy()
 		if epoch != v.layoutEpoch || v.Destroyed() {
 			return
 		}
+		// Eviction can retire a presentation's native resource without freeing
+		// it. Account for that ownership transfer rather than subtracting it.
+		bytes, retained = cost()
 	}
 }
 
@@ -613,6 +628,7 @@ func (v *SourceView) resolveLongParagraph(row int, key layoutKey, p *paragraph, 
 	for step := 0; !ready && measure && v.Root() == nil && step < 4; step++ {
 		ready = p.Paged.Prepare(viewport, true)
 	}
+	p.pagesReady = ready
 	if !state.valid(v) || epoch != v.layoutEpoch || v.layouts[key] != p {
 		return nil
 	}

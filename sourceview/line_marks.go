@@ -154,6 +154,9 @@ func (d *Document) lineMarksChanged() {
 		}
 	}
 	for view := range d.views {
+		if view.presentation != nil {
+			view.presentation.invalid = true
+		}
 		view.RequestPaint()
 	}
 	d.marksChanged.Emit()
