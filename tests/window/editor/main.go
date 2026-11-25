@@ -17,6 +17,9 @@
 // allow selection/copy and reject typing, paste, deletion and history mutation.
 // Clipboard is untouched by default. Add -clipboard only with disposable text:
 // it writes test text, and X11 may clear it when the owning process exits.
+// F4 先失焦、设为只读再聚焦，建立初始只读且无原生绑定的状态。
+// F5 切换只读并保持焦点，每次切换后原生键入；F6 检查只读文字未改变，
+// F7 检查焦点并输出当前文字。可编辑时的键入必须出现在输出中。
 // No files or settings are changed. Reset by restarting. Close the window or
 // press Ctrl+C in the launching shell to exit the manual mode.
 package main
@@ -83,6 +86,43 @@ func main() {
 	must(win.Show())
 	win.SetFocusedWidget(editor)
 	log.Printf("typography=%s DISPLAY=%s painter preference=%s scale preference=%s", app.Typography().Name(), os.Getenv("DISPLAY"), os.Getenv("GOUI_PLAT_PAINTER"), os.Getenv("GOUI_PLAT_SCALE"))
+	// 手动原生输入验收：不使用 CommitText 代替平台文字提交。
+	readOnlyText := ""
+	keys := gui.NewKeyEventController()
+	keys.SetPhase(gui.PhaseCapture)
+	keys.ConnectKeyDown(func(ctx gui.EventContext, e events.KeyEvent) {
+		switch e.Key {
+		case events.KeyF4:
+			win.SetFocusedWidget(before)
+			editor.SetReadOnly(true)
+			win.SetFocusedWidget(editor)
+			readOnlyText = editor.Document().Text()
+			log.Printf("IME INITIAL READONLY text=%q", readOnlyText)
+			ctx.StopPropagation()
+		case events.KeyF5:
+			checkFocus := win.FocusedWidget() == editor
+			if !checkFocus {
+				log.Fatal("F5 前需聚焦编辑器")
+			}
+			editor.SetReadOnly(!editor.ReadOnly())
+			readOnlyText = editor.Document().Text()
+			log.Printf("IME POLICY readonly=%v text=%q", editor.ReadOnly(), readOnlyText)
+			ctx.StopPropagation()
+		case events.KeyF6:
+			if editor.ReadOnly() && editor.Document().Text() != readOnlyText {
+				log.Fatal("只读状态接受了原生输入")
+			}
+			log.Printf("IME READONLY PASS readonly=%v text=%q", editor.ReadOnly(), editor.Document().Text())
+			ctx.StopPropagation()
+		case events.KeyF7:
+			if win.FocusedWidget() != editor {
+				log.Fatal("策略切换丢失焦点")
+			}
+			log.Printf("IME FOCUS PASS readonly=%v text=%q", editor.ReadOnly(), editor.Document().Text())
+			ctx.StopPropagation()
+		}
+	})
+	box.AddEventController(keys)
 	if *auto {
 		timer := app.NewTimer()
 		timer.ConnectTimeout(func() {
@@ -163,9 +203,16 @@ func main() {
 				editor.SetSelection(source.TextSelection{Anchor: end, Caret: end})
 				editor.RevealSelection()
 				timer2 := app.NewTimer()
+				revealDeadline := time.Now().Add(5 * time.Second)
 				timer2.ConnectTimeout(func() {
-					check(scroll.ScrollY() > 0, "end caret was not revealed; scroll=%g", scroll.ScrollY())
 					info := editor.Snapshot()
+					pending := info.Attributes["goui.sourceview"].(map[string]any)["layoutPending"] == true
+					if scroll.ScrollY() <= 0 || pending || info.TextEditing == nil || info.TextEditing.Selection.Caret != end {
+						check(time.Now().Before(revealDeadline), "end caret was not revealed; scroll=%g pending=%t", scroll.ScrollY(), pending)
+						return
+					}
+					timer2.Stop()
+					check(scroll.ScrollY() > 0, "end caret was not revealed; scroll=%g", scroll.ScrollY())
 					check(info.TextEditing != nil && info.TextEditing.Selection.Caret == end, "end selection")
 					// A real pointer press must move selection through gesture dispatch.
 					bounds := info.Bounds
@@ -175,13 +222,27 @@ func main() {
 					check(editor.Selection().Caret < end, "pointer did not select")
 					scroll.SetScrollY(12000)
 					timer3 := app.NewTimer()
+					anchorDeadline := time.Now().Add(5 * time.Second)
 					timer3.ConnectTimeout(func() {
-						old := editor.Snapshot().TextEditing
+						info := editor.Snapshot()
+						if info.Attributes["goui.sourceview"].(map[string]any)["layoutPending"] == true {
+							check(time.Now().Before(anchorDeadline), "scrolled viewport layout did not settle")
+							return
+						}
+						timer3.Stop()
+						old := info.TextEditing
 						inserted := "<!-- inserted -->\n"
 						must(document.Replace(source.TextRange{}, inserted))
 						timer4 := app.NewTimer()
+						anchorDeadline = time.Now().Add(5 * time.Second)
 						timer4.ConnectTimeout(func() {
-							current := editor.Snapshot().TextEditing
+							info := editor.Snapshot()
+							if info.Attributes["goui.sourceview"].(map[string]any)["layoutPending"] == true {
+								check(time.Now().Before(anchorDeadline), "edited viewport layout did not settle")
+								return
+							}
+							timer4.Stop()
+							current := info.TextEditing
 							check(current.VisibleRange.Start == old.VisibleRange.Start+len(inserted), "viewport anchor moved after insert: %v -> %v", old.VisibleRange, current.VisibleRange)
 							check(strings.HasPrefix(current.VisibleText, strings.Split(old.VisibleText, "\n")[0]), "anchor text changed")
 
@@ -199,11 +260,11 @@ func main() {
 							log.Print("PASS normal input, history, indent, readonly, Tab, search, snapshot, shared document, remount, reveal, pointer, viewport anchor")
 							win.Destroy()
 						})
-						must(timer4.StartOnce(150 * time.Millisecond))
+						must(timer4.Start(20 * time.Millisecond))
 					})
-					must(timer3.StartOnce(150 * time.Millisecond))
+					must(timer3.Start(20 * time.Millisecond))
 				})
-				must(timer2.StartOnce(300 * time.Millisecond))
+				must(timer2.Start(20 * time.Millisecond))
 			}
 
 			// 每轮配色等待真实帧完成；不通过重复 setter 强行驱动私有缓存。

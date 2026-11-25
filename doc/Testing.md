@@ -4,9 +4,13 @@
 > 测试分类遵循 [AGENTS.md](../AGENTS.md)，具体切片见 [Plan](Plan.md)。
 
 GOUI 接入专项：`go run ./tests/window/editor/goui_integration [-basic|-dark]`，
-当前开发检出需本地 GOUI `763e5e1` 的 SharedPopover 契约及双仓工作区，见[适配记录](PlanGOUISharedPopover.md)。
+当前开发检出固定到可下载的 GOUI `b2543994` 伪版本，工作区可选，见[更新记录](PlanGOUIUpdate20261125.md)。
 检查类型化输入、焦点策略、共享普通 Popover Root 复用、旧目标/客户端隔离、Closed 重入抢占取消、
-查找/跳转子树；自动断言成功后退出。已发布 v0.6.0 使用 GOUI v0.8.0 的结果见[历史升级记录](PlanGOUIV080.md)。
+查找/跳转子树与浮层内补全/菜单的宿主隔离；自动断言成功后退出。
+聚焦只读切换的 F4–F7 原生输入检查见 `tests/window/editor`，不用 CommitText 替代该组原生绑定验收。
+`tests/window/editor -auto` 在有上限的等待中确认滚动和编辑后的排版就绪，再核对精确文本锚点；
+包内回归另行覆盖冷滚动后立即编辑，确保新几何未就绪时不恢复前一视口。
+已发布 v0.6.0 使用 GOUI v0.8.0 的结果见[历史升级记录](PlanGOUIV080.md)。
 其模拟输入不替代真实 Alt/Option、IME 或 Windows/macOS 原生验收。
 GOUI v0.8.0 下的三端冻结源码、49 组窗口及两端原生输入结果见[本轮发布准备](PlanReleaseV060Ready.md)；
 记录区分 Windows RDP、macOS 系统 CGEvent 和 VNC Alt 映射，未将系统注入写成物理键测试。

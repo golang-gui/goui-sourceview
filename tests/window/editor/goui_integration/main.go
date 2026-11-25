@@ -2,12 +2,15 @@
 // 启动：go run ./tests/window/editor/goui_integration [-basic|-dark]。
 // Linux 可设 XMODIFIERS=@im=none GOUI_PLAT_PAINTER=software；GOUI_PLAT_SCALE=1/1.5。
 // 初态：另一个输入框与带留白的 SourceView。自动通过正常 DispatchEvent 验证：
-// 1. FocusOnPointer=false 与 CanContainFocus=false 不被正文拖选绕过，快照反映策略。
-// 2. 恢复策略后点击聚焦，Widget.Surface 返回 owner；无 Window 管理能力也不作为正文契约。
-// 3. F2 打开补全，另一共享客户端替换后 Enter 正常插入 LF，旧目标拒绝输入。
-// 4. 撤销、重开补全、清理旧客户端、接受并撤销；三轮使用同一个普通 Popover Root。
-// 5. Closed 回调打开第三个客户端时，补全正常取消且不报告错误，之后仍可正常重开。
-// 6. F6 跳转与 F7 查找打开子输入，Escape 返回正文，检查子树与焦点。
+//  1. FocusOnPointer=false 与 CanContainFocus=false 不被正文拖选绕过，快照反映策略。
+//  2. 恢复策略后点击聚焦，Widget.Surface 返回 owner；无 Window 管理能力也不作为正文契约。
+//  3. F2 打开补全，另一共享客户端替换后 Enter 正常插入 LF，旧目标拒绝输入。
+//  4. 撤销、重开补全、清理旧客户端、接受并撤销；三轮使用同一个普通 Popover Root。
+//  5. Closed 回调打开第三个客户端时，补全正常取消且不报告错误，之后仍可正常重开。
+//  6. F6 跳转与 F7 查找打开子输入，Escape 返回正文，检查子树与焦点。
+//  7. 普通浮层中的第二个 SourceView 打开补全与菜单，不替换外层呈现；内层缓存
+//     独立于窗口缓存，关闭后旧目标拒绝输入。不将此用例计作浮层原生 IME 验收。
+//
 // 不访问剪贴板、文件或全局设置；使用独立原创样本，重启复位。20 秒超时/提前退出为失败。
 // 成功输出 PASS 后自动退出；关闭主窗口也退出。模拟输入不替代真实 Alt/Option 或 IME 验收。
 package main
@@ -115,6 +118,10 @@ func main() {
 	var old gui.PopoverTarget
 	var foreign gui.SharedPopover
 	var sharedRoot gui.Root
+	var parent gui.Popover
+	var nested *source.SourceView
+	var nestedTarget gui.PopoverTarget
+	var nestedRoot gui.Root
 	timer := app.NewTimer()
 	defer timer.Stop()
 	deadline := time.Now().Add(20 * time.Second)
@@ -231,6 +238,65 @@ func main() {
 		case 8:
 			key(events.KeyEscape, 0)
 			check(v.Focused() && len(win.Popovers()) == 0 && doc.Text() == "tr", "final editor state changed")
+			nested = source.NewSourceView()
+			nested.SetAutomaticCompletion(false)
+			nested.SetShowLineNumbers(false)
+			nested.SetFoldingEnabled(false)
+			nested.Document().SetText("tr")
+			must(nested.Document().SetLanguage(language.JSON))
+			nested.SetSelection(source.TextSelection{Anchor: 2, Caret: 2})
+			bindings := nested.KeyBindings()
+			bindings[source.CommandComplete] = []gui.KeyGesture{{Key: gui.KeyF2}}
+			must(nested.SetKeyBindings(bindings))
+			nested.ConnectError(func(err error) { log.Fatal(err) })
+			parent = gui.NewPopover(other, nil)
+			parent.SetWidget(nested)
+			must(parent.Show())
+			stage++
+		case 9:
+			if nested.Rect().Width == 0 {
+				return
+			}
+			r := nested.Snapshot().Bounds
+			point := geometry.Point{X: r.X + 100, Y: r.Y + 18}
+			must(parent.DispatchEvent(events.PointerEvent{EventType: events.PointerDown, Position: point, Button: events.PointerButtonLeft, Buttons: events.PointerButtonLeftDown}))
+			must(parent.DispatchEvent(events.PointerEvent{EventType: events.PointerUp, Position: point, Button: events.PointerButtonLeft}))
+			check(nested.Focused(), "normal popup pointer input did not focus nested editor")
+			must(parent.DispatchEvent(events.KeyEvent{EventType: events.KeyDown, Key: events.KeyF2}))
+			stage++
+		case 10:
+			nestedTarget = completion(win)
+			if nestedTarget == nil {
+				return
+			}
+			nestedRoot = nestedTarget.Widget().Root()
+			check(parent.Visible() && nested.Root() == parent && nestedRoot != parent && nestedRoot != sharedRoot && len(win.Popovers()) == 2, "nested completion replaced its parent or reused another host cache")
+			must(parent.DispatchEvent(events.KeyEvent{EventType: events.KeyDown, Key: events.KeyEnter}))
+			check(parent.Visible() && nested.Document().Text() == "true" && doc.Text() == "tr" && len(win.Popovers()) == 1, "nested completion acceptance changed its parent or the window editor")
+			check(nestedTarget.DispatchEvent(events.KeyEvent{EventType: events.KeyDown, Key: events.KeyEnter}) != nil, "expired nested completion accepted input")
+			must(parent.DispatchEvent(events.KeyEvent{EventType: events.KeyDown, Key: events.KeyMenu}))
+			stage++
+		case 11:
+			var menu gui.PopoverTarget
+			for _, target := range win.Popovers() {
+				if target.Widget().Root() == nestedRoot {
+					menu = target
+				}
+			}
+			if menu == nil {
+				return
+			}
+			check(parent.Visible() && len(win.Popovers()) == 2, "nested menu replaced its parent")
+			must(menu.DispatchEvent(events.KeyEvent{EventType: events.KeyDown, Key: events.KeyEscape}))
+			check(parent.Visible() && len(win.Popovers()) == 1, "closing nested menu closed its parent")
+			parent.Destroy()
+			check(len(win.Popovers()) == 0 && nested.Root() == nil && doc.Text() == "tr", "parent destruction retained a nested presentation or changed another view")
+			// Popover 卸载后内容可复用；窗口负责最终销毁其控件树。
+			box.AddChild(nested)
+			check(nested.Root() == win && !nested.Destroyed(), "detached editor could not be reused by its window")
+			check(win.SetFocusedWidget(v), "cannot restore window editor focus")
+			win.Destroy()
+			check(nested.Destroyed() && v.Destroyed(), "window did not destroy its editor content")
 			done = true
 			timer.Stop()
 			fmt.Printf("PASS goui-integration OS=%s basic=%t dark=%t rounds=%d\n", runtime.GOOS, *basicTheme, *dark, rounds)

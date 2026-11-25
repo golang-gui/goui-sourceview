@@ -4,26 +4,26 @@
 详细规格见 [总设计](DesignSourceView.md)。专题设计区分已实现契约与提案，
 历史实施记录保留当时的验收范围；本文件维护未来方向。
 
-## 当前优先级（2026-11-15）
+## 当前优先级（2026-11-25）
 
-本轮按顺序完成多光标交互收尾、保存点、特殊字符可见表示，均未发布；
+多光标交互收尾、保存点、特殊字符可见表示均已随 v0.6.0 发布；
 见[三批实施记录](PlanEditorFollowups.md)。其他新增能力暂缓，不将旧优先级视为继续实施授权。
 
-v0.6.0 真机验收发现 Windows Alt 鼠标输入阻塞，macOS 远程 Option 手势及真实 IME 仍有验收缺口。
-维护者决定只记录问题、暂缓发布、不在本轮修改 GOUI；结果与后续门槛见[发布准备记录](PlanReleaseV060.md)。
-已将本地适配切换为正式 GOUI v0.8.0，Windows Alt 修复已包含在发布依赖。
-仍需 SourceView 真实桌面重验；[正式依赖验证](PlanGOUIV080.md)不替代此前真机验收，也不恢复发版。
+v0.6.0 以 GOUI v0.8.0 完成三端验收并发布，见[冻结与发布记录](PlanReleaseV060Ready.md)。
+Windows Alt 与两端真实拼音已复验；macOS Option 经系统事件路径验收，物理键边界保留原记录。
+当前检出另包含调宽呈现修正和 GOUI `b2543994` 适配，依赖为可下载伪版本；
+新版缺口见[能力差距](DesignCapabilityGaps.md)和[适配记录](PlanGOUIUpdate20261125.md)，不沿用旧版结果冒充本轮实测。
 
-v0.5.0 已发布；P0 基础编辑和本轮通用折叠覆盖、长行折叠、单行/多行影子建议已实现。
+v0.5.0 / v0.6.0 已发布；P0 编辑、通用折叠、长行折叠和单行/多行影子建议已实现。
 当前能力、框架对照、明确缺口和依据见 [能力差距与优先级](DesignCapabilityGaps.md)。
 这份路线不要求深入每种语言的语法语义解析，也不表示所有方向都需要立即实施。
 
 | 顺序 | 推进方向 | 状态与边界 |
 | --- | --- | --- |
 | 暂缓 | 补全类型/完整说明/弃用状态 | [补全呈现提案](DesignCompletion.md#p1-补全呈现提案尚未实现)，尚未实现 |
-| 近期 | 视图状态恢复 | 已实现，未发布；[设计](DesignViewState.md)，SaveState / RestoreState 保存同文档同修订的选区、滚动锚点、结构折叠与长行收起；不保存临时 UI |
-| 第三批 | 特殊字符表示 | 已实现、未发布；[设计](DesignSpecialCharacters.md)与[验收](PlanEditorFollowups.md#第三批验收)。原生 cluster 位置标记与码点 tooltip，默认关闭，不改保存内容 |
-| 第二批 | 保存点 | 已实现、未发布；[设计](DesignSavePoint.md)与[验收](PlanEditorFollowups.md)。自有历史身份、文档基线、修改通知，不依赖 GOUI 扩展 |
+| 已完成 | 视图状态恢复 | 已随 v0.6.0 发布；[设计](DesignViewState.md)，SaveState / RestoreState 保存同文档同修订的选区、滚动锚点、结构折叠与长行收起；不保存临时 UI |
+| 第三批 | 特殊字符表示 | 已随 v0.6.0 发布；[设计](DesignSpecialCharacters.md)与[验收](PlanEditorFollowups.md#第三批验收)。原生 cluster 位置标记与码点 tooltip，默认关闭，不改保存内容 |
+| 第二批 | 保存点 | 已随 v0.6.0 发布；[设计](DesignSavePoint.md)与[验收](PlanEditorFollowups.md)。自有历史身份、文档基线、修改通知，不依赖 GOUI 扩展 |
 | 按需 | AI 建议部分接受/前缀续用、范围装饰、诊断/Hover/参数提示 | 现有影子建议已发布；其增强及外部结果呈现尚未实现，分析和网络归宿主 |
 | 第一批 | 多光标/矩形选择交互收尾 | 选区撤销、跳过匹配、单独移除已实现并验收；[设计](DesignMultiSelection.md)、[原三批验收](PlanMultiSelection.md)与[本轮验收](PlanEditorFollowups.md)。补全和影子建议保留单点边界 |
 | 独立专项 | 代码片段 | [仍暂缓](DesignSnippets.md)，不自动恢复实施 |

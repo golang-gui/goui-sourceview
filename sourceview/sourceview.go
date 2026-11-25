@@ -385,6 +385,10 @@ func (v *SourceView) SetReadOnly(value bool) {
 		v.cancelPaste()
 		v.cancelEdit()
 	}
+	gui.RefreshInputMethod(v)
+	if v.Destroyed() {
+		return
+	}
 	v.updateMenu()
 	v.RequestPaint()
 }

@@ -70,7 +70,7 @@ Window.DispatchEvent 和正常 IMClient。选择列表不是菜单：打开后�
 
 2026-11-17 按本地 GOUI `763e5e1` 迁移到 `NewSharedPopover`，会话字段为
 `gui.SharedPopover`。每个会话拥有独立的轻量客户端及列表资源；关闭/卸载 Destroy
-该客户端并释放本视图排版。客户端不实现 Root；Surface 缓存一个普通 Popover，
+该客户端并释放本视图排版。客户端不实现 Root；当前实际宿主缓存一个普通 Popover，
 拥有实际控件树、原生 Popup 和 Painter，跨菜单、下拉列表及补全切换复用。
 借用列表的 Widget.Root() 只用于宿主服务，不取得缓存所有权，不调用其 Destroy。
 当前补全客户端锚定本视图；卸载会结束会话，下一次挂载创建新会话，不持有跨窗编辑状态。
@@ -85,7 +85,9 @@ Surface.Popovers 的 PopoverTarget 只用于当次显示的枚举和正常输入
 窗口测试从内容的 Widget.Root() 观察帧，连接在该显示结束或程序退出时释放；
 Root 身份复用不表示旧目标可以继续使用。GOUI 两个公开概念及 SetAnchor 契约见
 [本地设计](../../goui/doc/DesignSharedPopover.md)，本仓范围与验证见[适配记录](PlanGOUISharedPopover.md)。
-这些接口尚未进入本仓声明的 GOUI v0.8.0；当前检出需本地工作区，不代表已具备独立发布条件。
+这些接口已随 GOUI v0.8.1 发布。当前检出固定到可下载的 `b2543994` 伪版本，
+补全可使用 Surface 或外层 Popover 各自的子呈现缓存，无需工作区补齐依赖。
+不将嵌套补全演示等同于 Popover 具备原生组合输入能力；本轮条件见[更新记录](PlanGOUIUpdate20261125.md)。
 已发布 SourceView v0.6.0 的旧接入及三端记录保留为历史，不改写已发布标签。
 
 - 上下键循环切换并请求选中项滚入视口，Enter/Tab 确认当前候选；鼠标移动选择、点击确认。

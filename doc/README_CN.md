@@ -10,9 +10,9 @@ GOUI SourceView 为 [GOUI](https://github.com/golang-gui/goui) 应用提供源�
 项目正在开发中。[v0.6.0](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.0) 已发布，
 变更与迁移方式见[发布说明](ReleaseV060.md)。
 
-当前开发检出还使用本地 GOUI `763e5e1` 尚未发布的 SharedPopover 契约，需将两仓加入
-不提交的 Go 工作区，见[适配记录](PlanGOUISharedPopover.md)。下方安装指引对应已发布的
-SourceView v0.6.0 与 GOUI v0.8.0。
+当前开发检出使用可直接下载的 GOUI `v0.8.2-0.20261125020825-b2543994430b`，包含
+共享浮层、聚焦输入法刷新及嵌套呈现宿主，本地 GOUI 检出与工作区均为可选。
+见[本轮适配](PlanGOUIUpdate20261125.md)。下方安装指引仍对应已发布的 SourceView v0.6.0 与 GOUI v0.8.0。
 
 ## 安装
 

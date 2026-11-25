@@ -8,12 +8,12 @@ The examples use Modern and request
 
 ## Setup / 环境准备
 
-This development checkout requires the unpublished SharedPopover API from local GOUI
-`763e5e1` and an uncommitted workspace containing both repositories. The released
+This development checkout uses downloadable GOUI `v0.8.2-0.20261125020825-b2543994430b`;
+a separate GOUI checkout and workspace are optional. The released
 SourceView v0.6.0 examples use GOUI v0.8.0 independently; the version requirements below
-refer to that release. See the [migration record](../doc/PlanGOUISharedPopover.md).
+refer to that release. See the [integration update](../doc/PlanGOUIUpdate20261125.md).
 
-当前开发检出需本地 GOUI `763e5e1` 的 SharedPopover API 与不提交的双仓工作区。
+当前开发检出固定到可下载的 GOUI `b2543994` 伪版本，本地 GOUI 与工作区均可选。
 已发布 v0.6.0 的示例仍可独立使用 GOUI v0.8.0；下述正式依赖说明对应发行版。
 
 Requires Go 1.24 or newer and GOUI's [desktop runtime dependencies](https://github.com/golang-gui/goui#platforms-and-dependencies).
@@ -144,13 +144,14 @@ also accept nil for plain-text templates. Samples are displayed and edited; they
   的添加选区修饰键，以避开 Xfwm4 的 Alt 窗口操作。宿主可经同一 API 配置自己的组合；
   编辑器不修改桌面设置。
 - GOUI v0.7.0 omitted Alt from Windows client-area pointer events; GOUI v0.8.0
-  includes fix `b40908c`. SourceView's Windows native mouse acceptance has
-  not been repeated for this migration. macOS Option gestures over VNC remain unresolved.
-  Release is still on hold; see the [earlier native record](../doc/PlanReleaseV060.md)
-  and [current upgrade](../doc/PlanGOUIV080.md).
-  GOUI v0.7.0 的 Windows Alt 鼠标缺陷修复 `b40908c` 已随 GOUI v0.8.0 发布；本轮尚未重跑
-  SourceView Windows 真实鼠标验收，macOS VNC 的 Option 手势原因也仍未定位。
-  发布继续暂缓，旧失败与本轮源码/验证状态分别记录。
+  includes fix `b40908c`. SourceView v0.6.0 subsequently passed native Windows
+  acceptance and macOS system-event checks and was released; see the
+  [release acceptance](../doc/PlanReleaseV060Ready.md) for physical-key and VNC mapping limits.
+  Those results do not replace native checks for the current GOUI dependency;
+  see the [current update](../doc/PlanGOUIUpdate20261125.md).
+  GOUI v0.7.0 的 Windows Alt 鼠标缺陷修复 `b40908c` 已随 GOUI v0.8.0 发布。
+  SourceView v0.6.0 已完成 Windows 原生验收、macOS 系统事件验收并发布；物理键和 VNC 映射边界见原记录。
+  这些旧版结果不代表当前 GOUI 依赖已完成 Windows/macOS 原生重验。
 - The header button switches light/dark. `-theme system` follows system appearance
   until you choose a theme; settings connections end with the application.
   标题栏按钮切换亮暗；`-theme system` 在手动切换前跟随系统外观，订阅随应用结束释放。

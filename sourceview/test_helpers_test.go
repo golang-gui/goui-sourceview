@@ -156,6 +156,13 @@ func (p *recordingPainter) Restore() {}
 
 func (p *recordingPainter) PixelScale() float32 { return 1 }
 
+// This recorder uses an identity transform and a 1x device grid.
+func (p *recordingPainter) SnapRect(r geometry.Rectangle) geometry.Rectangle {
+	edge := func(x float32) float32 { return float32(math.Floor(float64(x) + .5)) }
+	x, y := edge(r.X), edge(r.Y)
+	return geometry.Rect(x, y, edge(r.X+r.Width)-x, edge(r.Y+r.Height)-y)
+}
+
 func (p *recordingPainter) FillEllipse(c geometry.Point, rx, ry float32, b graphics.Brush) {
 	r := geometry.Rect(c.X-rx, c.Y-ry, 2*rx, 2*ry)
 	p.ellipses = append(p.ellipses, paintShape{rect: r, color: b.(graphics.Color)})

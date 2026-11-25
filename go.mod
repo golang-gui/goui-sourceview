@@ -3,7 +3,7 @@ module github.com/golang-gui/goui-sourceview
 go 1.24
 
 require (
-	github.com/golang-gui/goui v0.8.0
+	github.com/golang-gui/goui v0.8.2-0.20261125020825-b2543994430b
 	github.com/rivo/uniseg v0.4.7
 	golang.org/x/text v0.22.0
 )
@@ -13,7 +13,7 @@ require (
 	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/goexlib/cgo v0.1.2 // indirect
 	github.com/goexlib/mathx v0.0.1 // indirect
-	github.com/golang-gui/nanovgo v0.0.13 // indirect
+	github.com/golang-gui/nanovgo v0.0.16 // indirect
 	github.com/golang-gui/oksvg v0.1.0 // indirect
 	github.com/golang-gui/rasterx v0.1.0 // indirect
 	github.com/golang-gui/scanFT v0.1.0 // indirect

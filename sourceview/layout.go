@@ -214,6 +214,12 @@ func (v *SourceView) layoutVisible(viewport geometry.Size, offset geometry.Point
 		v.closeCompletion()
 	}
 	widthChanged := v.viewport.Width != viewport.Width && v.wrap != WrapNone
+	if hostOffset && offset != v.offset && !v.pendingAnchor && v.reveal == nil {
+		// A new host scroll supersedes the previous viewport's text anchor.
+		// The destination may still be waiting for frame-budgeted geometry;
+		// an edit in that interval must not restore the old viewport.
+		v.anchor.valid = false
+	}
 	if v.presentation != nil {
 		if hostOffset && offset != v.offset && !widthChanged && !v.pendingAnchor {
 			v.dropPresentation()

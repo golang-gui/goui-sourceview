@@ -4,8 +4,8 @@
 > 投影、几何、片段和 GOUI ParagraphLayout 的方案。当前对应实现位于本仓 internal/text、
 > internal/view；下文带日期的 GOUI 源码与版本记录保留为历史依据，不能作为继续调用旧实现的契约。
 
-> 当前开发检出按本地 GOUI `763e5e1` 的 SharedPopover 契约联调（第 13 节）；
-> go.mod 仍声明正式 GOUI v0.8.0，尚不包含这些新接口。已发布 v0.6.0 的公开依赖基线为
+> 当前开发检出使用可下载的 GOUI `v0.8.2-0.20261125020825-b2543994430b`（第 14 节），
+> 不再需要工作区才能解析 SharedPopover 等依赖。已发布 v0.6.0 的公开依赖基线仍为
 > GOUI v0.8.0（`bc47eb006836fce9fed3cfe695f6345995513199`）；
 > 四边 Padding、局部选区绑定和文件对话框适配见第 9–10 节，圆角迁移见第 11 节，
 > 类型化输入、Surface 和共享瞬态面正式依赖见第 12 节。
@@ -286,3 +286,28 @@ Surface.Popovers 返回单次显示的 PopoverTarget。窗口用例通过内容 
 本轮只修改 SourceView。依赖顺序为 GOUI 本地契约 → SourceView 接入 → 窗口验证；
 两仓通过不提交的 go.work 联调，go.mod 不写本机 replace 或不可获取版本。
 当前新接口尚不在 GOUI v0.8.0，GOWORK=off 的失败单列为依赖缺口，不能计为独立构建通过。
+
+## 14. GOUI 本地更新与可解析依赖（2026-11-25）
+
+以已提交的 `b2543994430be446bec82264333afe7e6497ce8e` 为准，不依赖 GOUI 工作区中
+未提交的绘制路线笔记。此提交可由公开 Go 代理解析为
+`v0.8.2-0.20261125020825-b2543994430b`，并不表示正式 v0.8.2 已发布。
+本仓 go.mod/go.sum 固定该版本及其 NanoVG v0.0.16，继续使用 Go 1.24，不添加 replace。
+
+SharedPopover 与 `RefreshInputMethod` 已包含在正式 GOUI v0.8.1；本次再涵盖其后的
+嵌套宿主缓存、菜单生命周期和文件筛选契约。采用既有 `fix/ime-context-refresh` 配套提交的
+SetReadOnly 刷新调用与原生输入窗口检查，不复制原生输入实现或通过切换焦点补偿。
+
+共享缓存现在属于当前实际 Root：Surface 和外层 Popover 各自拥有子呈现槽。SourceView
+继续以自己为锚点创建 SharedPopover；浮层内的补全、菜单不应抢占外层宿主的显示。
+不为 SourceView 新增缓存管理、枚举协议或原生 IME 通道。
+
+GOUI 先关闭菜单再验证所选动作；本仓保留文档、挂载和菜单会话身份检查，不绕过
+Command 激活或在 Closed 中提前禁用已选操作。滚动意图顺序、分隔条手势竞争、小数 clip、
+曲线和图片采样的修正仍由 GOUI 负责，SourceView 不增加几何或后端分支补偿。
+StyledBox 开始查询 SnapRect，测试 Painter 需正确表达其固定 1x 网格；原生缩放仍由窗口回归验证。
+
+新文件筛选器使用 `FileFilter.Extensions`，例如 `[]string{"txt", "json"}`，不带点和通配符；
+空列表表示所有文件。文件读写和筛选仍属于宿主，不加入 SourceView 编辑 API。
+具体依赖、回归、三端适用条件及剩余缺口见 [本轮记录](PlanGOUIUpdate20261125.md)和
+[能力差距](DesignCapabilityGaps.md#goui-接入与验证缺口2026-11-25)。

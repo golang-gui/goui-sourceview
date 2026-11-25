@@ -11,10 +11,10 @@ light/dark appearances. It supports both imperative and declarative integration.
 The project is under active development. [v0.6.0](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.0)
 is available; see the [release notes](doc/ReleaseV060.md) for changes and migration.
 
-The current development checkout additionally uses GOUI's unpublished SharedPopover
-contracts (`763e5e1`). Build it with both local modules in an uncommitted Go workspace;
-see the [migration record](doc/PlanGOUISharedPopover.md). The installation below applies
-to released v0.6.0 with GOUI v0.8.0.
+The development checkout uses GOUI `v0.8.2-0.20261125020825-b2543994430b`, a downloadable
+revision with shared popovers, focused input-method refresh and nested presentation
+hosts. A local GOUI checkout is optional. See the [integration update](doc/PlanGOUIUpdate20261125.md).
+The installation below applies to released v0.6.0 with GOUI v0.8.0.
 
 ## Installation
 

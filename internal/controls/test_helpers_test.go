@@ -2,6 +2,7 @@ package controls
 
 import (
 	"image/color"
+	"math"
 	"unicode/utf8"
 
 	"github.com/golang-gui/goui/core/geometry"
@@ -118,6 +119,13 @@ type recordingPainter struct {
 }
 
 func (p *recordingPainter) Save() {}
+
+// The fixture records logical geometry on an identity 1x device grid.
+func (p *recordingPainter) SnapRect(r geometry.Rectangle) geometry.Rectangle {
+	edge := func(x float32) float32 { return float32(math.Floor(float64(x) + .5)) }
+	x, y := edge(r.X), edge(r.Y)
+	return geometry.Rect(x, y, edge(r.X+r.Width)-x, edge(r.Y+r.Height)-y)
+}
 
 func (p *recordingPainter) Restore() {}
 

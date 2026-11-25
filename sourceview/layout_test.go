@@ -360,6 +360,38 @@ func TestViewportAndPaintQueueMissingMeasurements(t *testing.T) {
 	}
 }
 
+func TestColdHostScrollDoesNotRestorePreviousAnchorAfterEdit(t *testing.T) {
+	v, ctx := layoutWorkFixture(t, 200)
+	viewport := geometry.Size{Width: 220, Height: 100}
+	v.LayoutVisible(viewport, geometry.Point{})
+	v.layoutStep(time.Time{})
+	v.LayoutVisible(viewport, geometry.Point{})
+	if !v.anchor.valid || v.anchor.offset != 0 {
+		t.Fatal("fixture did not capture its initial viewport", v.anchor)
+	}
+	measured := len(ctx.requests)
+	const y = float32(2000)
+	v.LayoutVisible(viewport, geometry.Point{Y: y})
+	if !v.layoutPending || len(ctx.requests) != measured {
+		t.Fatal("cold scroll did not defer destination geometry")
+	}
+	var requests []geometry.Rectangle
+	h := v.ConnectScrollIntoView(func(r geometry.Rectangle) { requests = append(requests, r) })
+	defer h.Disconnect()
+	if err := v.Document().Replace(TextRange{}, "inserted\n"); err != nil {
+		t.Fatal(err)
+	}
+	v.LayoutVisible(viewport, geometry.Point{Y: y})
+	if v.offset.Y != y || len(requests) != 0 {
+		t.Fatal("edit before destination layout restored the previous viewport", v.offset, requests)
+	}
+	v.layoutStep(time.Time{})
+	v.LayoutVisible(viewport, geometry.Point{Y: y})
+	if !v.anchor.valid || v.anchor.offset <= len("inserted\n") || v.offset.Y != y {
+		t.Fatal("destination did not acquire its own anchor after layout", v.anchor, v.offset)
+	}
+}
+
 func TestLayoutInvalidationQueuesBeforePaint(t *testing.T) {
 	v, _ := layoutWorkFixture(t, 100)
 	v.LayoutVisible(geometry.Size{Width: 400, Height: 200}, geometry.Point{})

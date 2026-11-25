@@ -180,13 +180,15 @@ func main() {
 	win.ConnectFrame(func(time.Time) { frames++ })
 	deadline := time.Now().Add(30 * time.Second)
 	timer.ConnectTimeout(func() {
-		check(time.Now().Before(deadline), fmt.Sprintf("timeout at stage %d", stage))
+		if !time.Now().Before(deadline) {
+			check(false, fmt.Sprintf("timeout at stage %d focus=%d frames=%d overflow=%g/%g,%g/%g", stage, focusStage, frames,
+				hosts[0].Snapshot().MaxScrollX, hosts[0].Snapshot().MaxScrollY, hosts[1].Snapshot().MaxScrollX, hosts[1].Snapshot().MaxScrollY))
+		}
 		must(win.RequestPaint())
 		if frames == previous {
 			return
 		}
 		previous = frames
-		verify()
 		if focusStage == 0 {
 			for i, host := range hosts {
 				info := host.Snapshot()
@@ -201,6 +203,9 @@ func main() {
 				}
 			}
 		}
+		// A frame callback can precede the first usable native allocation.
+		// Validate the frame only after both editors and bars are ready.
+		verify()
 		if focusStage < 5 {
 			pointer := func(i int) geometry.Point {
 				r := editors[i].Snapshot().Bounds
