@@ -4,7 +4,7 @@
 > 测试分类遵循 [AGENTS.md](../AGENTS.md)，具体切片见 [Plan](Plan.md)。
 
 GOUI 接入专项：`go run ./tests/window/editor/goui_integration [-basic|-dark]`，
-当前开发检出固定到可下载的 GOUI `b2543994` 伪版本，工作区可选，见[更新记录](PlanGOUIUpdate20261125.md)。
+当前开发检出使用正式 GOUI v0.8.2。验证发布依赖时用 `GOWORK=off` 运行，见 [v0.8.2 回归记录](PlanGOUIV082.md)。
 检查类型化输入、焦点策略、共享普通 Popover Root 复用、旧目标/客户端隔离、Closed 重入抢占取消、
 查找/跳转子树与浮层内补全/菜单的宿主隔离；自动断言成功后退出。
 聚焦只读切换的 F4–F7 原生输入检查见 `tests/window/editor`，不用 CommitText 替代该组原生绑定验收。

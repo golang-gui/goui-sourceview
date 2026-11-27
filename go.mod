@@ -3,7 +3,7 @@ module github.com/golang-gui/goui-sourceview
 go 1.24
 
 require (
-	github.com/golang-gui/goui v0.8.2-0.20261125020825-b2543994430b
+	github.com/golang-gui/goui v0.8.2
 	github.com/rivo/uniseg v0.4.7
 	golang.org/x/text v0.22.0
 )

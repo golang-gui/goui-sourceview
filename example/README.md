@@ -8,22 +8,17 @@ The examples use Modern and request
 
 ## Setup / 环境准备
 
-This development checkout uses downloadable GOUI `v0.8.2-0.20261125020825-b2543994430b`;
-a separate GOUI checkout and workspace are optional. The released
-SourceView v0.6.0 examples use GOUI v0.8.0 independently; the version requirements below
-refer to that release. See the [integration update](../doc/PlanGOUIUpdate20261125.md).
+This development checkout uses GOUI v0.8.2. The released SourceView v0.6.0 examples
+use GOUI v0.8.0. Both can run without a separate GOUI checkout or workspace.
+See the [upgrade and regression results](../doc/PlanGOUIV082.md).
 
-当前开发检出固定到可下载的 GOUI `b2543994` 伪版本，本地 GOUI 与工作区均可选。
-已发布 v0.6.0 的示例仍可独立使用 GOUI v0.8.0；下述正式依赖说明对应发行版。
+当前开发检出使用 GOUI v0.8.2，SourceView v0.6.0 发行版示例使用 GOUI v0.8.0。
+两个版本均可独立运行示例。见[升级与回归记录](../doc/PlanGOUIV082.md)。
 
 Requires Go 1.24 or newer and GOUI's [desktop runtime dependencies](https://github.com/golang-gui/goui#platforms-and-dependencies).
-The module depends on GOUI v0.8.0; Go downloads it automatically. A separate GOUI
-checkout or workspace is optional for development, and `GOWORK=off` uses the
-published dependency. See the [upgrade record](../doc/PlanGOUIV080.md).
+Use `GOWORK=off` to build with the dependency declared in the module.
 
-需要 Go 1.24 或更新版本及 GOUI 的桌面运行依赖。模块直接依赖已发布的 GOUI v0.8.0，
-构建和运行示例无需 GOUI 本地检出或工作区；关闭工作区时使用正式发布依赖。
-按需双仓联调的工作区仍不提交，不使用机器专属 replace；验证见[升级记录](../doc/PlanGOUIV080.md)。
+需要 Go 1.24 或更新版本及 GOUI 的桌面运行依赖。用 `GOWORK=off` 按模块声明的版本构建。
 
 SourceView v0.6.0 uses `github.com/golang-gui/goui-sourceview/sourceview` for the
 imperative API. The `ui`, `language` and `scheme` paths are unchanged. Applications
@@ -148,7 +143,7 @@ also accept nil for plain-text templates. Samples are displayed and edited; they
   acceptance and macOS system-event checks and was released; see the
   [release acceptance](../doc/PlanReleaseV060Ready.md) for physical-key and VNC mapping limits.
   Those results do not replace native checks for the current GOUI dependency;
-  see the [current update](../doc/PlanGOUIUpdate20261125.md).
+  see the [current results](../doc/PlanGOUIV082.md).
   GOUI v0.7.0 的 Windows Alt 鼠标缺陷修复 `b40908c` 已随 GOUI v0.8.0 发布。
   SourceView v0.6.0 已完成 Windows 原生验收、macOS 系统事件验收并发布；物理键和 VNC 映射边界见原记录。
   这些旧版结果不代表当前 GOUI 依赖已完成 Windows/macOS 原生重验。

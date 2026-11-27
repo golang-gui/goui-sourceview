@@ -115,9 +115,9 @@ SourceViewView 实现 GOUI WidgetView 的 Mount／Update／Unmount，不再提�
 通过真实 ComposeView 包装 SourceView，验证组合 State、无包装 Widget、重建、
 空内容与重新挂载。编辑器的 Document 和信号仍由原有 WidgetView 绑定管理；
 不增加对象声明或祖先关联机制。Surface、类型化输入和共享瞬态面已随 GOUI v0.8.0 接入。
-当前 go.mod 固定到可下载的 GOUI `b2543994` 伪版本，再包含 SharedPopover 和输入策略刷新。
+当前 go.mod 使用正式 GOUI v0.8.2，包含 SharedPopover 和输入策略刷新。
 关闭工作区验证模块依赖，双仓工作区只用于按需开发；历史取舍见[本地迁移](PlanGOUILocalMigration.md)，
-当前结果见[更新记录](PlanGOUIUpdate20261125.md)。
+当前结果见 [v0.8.2 回归记录](PlanGOUIV082.md)。
 SourceView 的字段按文档与挂载、选区、原生资源、外观、布局、编辑辅助、
 输入、搜索和补全分组；分组不引入额外状态对象，也不改变资源所有者。
 
@@ -368,5 +368,4 @@ TabWidth 取 1..16；传 0 取 4。IndentWidth 传 0 取 TabWidth，其余取 1.
 
 SetReadOnly 通过 gui.RefreshInputMethod 重新查询当前焦点的原生绑定，不切换焦点。
 只读时 IMContext 返回 nil，恢复可编辑时重新启用原生输入。重复设置相同值不重置组合。
-公开入口已随 GOUI v0.8.1 发布。当前依赖为包含该能力的可下载伪版本，不再要求
-使用早期配套分支；版本与验证见 [GOUI 更新适配](PlanGOUIUpdate20261125.md)。
+这个公开入口随 GOUI v0.8.1 发布。当前依赖与原生输入验证见 [v0.8.2 回归记录](PlanGOUIV082.md)。

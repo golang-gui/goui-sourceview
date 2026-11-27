@@ -85,9 +85,9 @@ Surface.Popovers 的 PopoverTarget 只用于当次显示的枚举和正常输入
 窗口测试从内容的 Widget.Root() 观察帧，连接在该显示结束或程序退出时释放；
 Root 身份复用不表示旧目标可以继续使用。GOUI 两个公开概念及 SetAnchor 契约见
 [本地设计](../../goui/doc/DesignSharedPopover.md)，本仓范围与验证见[适配记录](PlanGOUISharedPopover.md)。
-这些接口已随 GOUI v0.8.1 发布。当前检出固定到可下载的 `b2543994` 伪版本，
-补全可使用 Surface 或外层 Popover 各自的子呈现缓存，无需工作区补齐依赖。
-不将嵌套补全演示等同于 Popover 具备原生组合输入能力；本轮条件见[更新记录](PlanGOUIUpdate20261125.md)。
+这些接口随 GOUI v0.8.1 发布。当前检出使用正式 GOUI v0.8.2，
+补全可使用 Surface 或外层 Popover 各自的子呈现缓存。嵌套浮层的原生组合输入需另行验证。
+见 [v0.8.2 浮层回归记录](PlanGOUIV082.md)。
 已发布 SourceView v0.6.0 的旧接入及三端记录保留为历史，不改写已发布标签。
 
 - 上下键循环切换并请求选中项滚入视口，Enter/Tab 确认当前候选；鼠标移动选择、点击确认。
