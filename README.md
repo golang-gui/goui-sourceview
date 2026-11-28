@@ -11,8 +11,8 @@ light/dark appearances. It supports both imperative and declarative integration.
 The project is under active development. [v0.6.0](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.0)
 is available; see the [release notes](doc/ReleaseV060.md) for changes and migration.
 
-The development checkout uses GOUI v0.8.2. A local GOUI checkout is optional.
-See the [upgrade and regression results](doc/PlanGOUIV082.md).
+The v0.6.1 candidate uses GOUI v0.8.2. A local GOUI checkout is optional.
+See the [candidate release notes](doc/ReleaseV061.md).
 The installation below applies to released v0.6.0 with GOUI v0.8.0.
 
 ## Installation

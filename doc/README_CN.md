@@ -10,8 +10,8 @@ GOUI SourceView 为 [GOUI](https://github.com/golang-gui/goui) 应用提供源�
 项目正在开发中。[v0.6.0](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.0) 已发布，
 变更与迁移方式见[发布说明](ReleaseV060.md)。
 
-当前开发检出使用正式 GOUI v0.8.2，本地 GOUI 检出与工作区均为可选。
-下方安装指引对应已发布的 SourceView v0.6.0 与 GOUI v0.8.0。见[升级与回归记录](PlanGOUIV082.md)。
+v0.6.1 候选使用正式 GOUI v0.8.2，本地 GOUI 检出与工作区均为可选。
+下方安装指引对应已发布的 SourceView v0.6.0 与 GOUI v0.8.0。见 [v0.6.1 候选说明](ReleaseV061.md)。
 
 ## 安装
 
