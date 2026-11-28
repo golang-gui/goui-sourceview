@@ -14,11 +14,10 @@
 | 代码配色 | scheme、SourceView.SetScheme，以及 sourceview/styles.go 的公开样式部件 |
 | 应用定义语言和补全 | language、CompletionProvider；example/markdown |
 
-SourceView v0.6.0 的核心包导入 `github.com/golang-gui/goui-sourceview/sourceview`，
-依赖 GOUI v0.8.0，无需工作区。安装可用
-`go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.0`；旧版按各自包布局使用。
-
-当前开发检出使用正式 GOUI v0.8.2，工作区可选。条件与验证见 [v0.8.2 回归记录](../../../doc/PlanGOUIV082.md)。
+SourceView v0.6.1 的核心包导入 `github.com/golang-gui/goui-sourceview/sourceview`，
+依赖 GOUI v0.8.2。用 `go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.1` 安装。
+v0.6.0 依赖 GOUI v0.8.0，命令式入口相同。其他版本使用各自的包布局。
+见[v0.6.1 发布记录](../../../doc/PlanReleaseV061.md)。
 
 普通界面由 GOUI gui / ui 提供。SourceView 只为需要源码编辑能力的区域增加依赖。
 

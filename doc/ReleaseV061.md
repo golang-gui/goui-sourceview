@@ -1,7 +1,7 @@
 # GOUI SourceView v0.6.1
 
-发布候选。GOUI SourceView v0.6.1 需要 Go 1.24 或更新版本，依赖正式 GOUI v0.8.2。
-交付内容为 MIT 许可的 Go 库和源码示例。
+**2026-11-28 正式发布**。需要 Go 1.24 或更新版本，依赖 GOUI v0.8.2。
+交付内容为 MIT 许可的 Go 库和源码示例。见 [GitHub Release](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.1)。
 
 ## 中文
 
@@ -17,20 +17,20 @@ GOUI 的文件筛选或声明式命令范围，请将 `FileFilter.Patterns` 更�
 将 `ui.CommandGroup` 更新为 `ui.CommandScope`。扩展名填写 `txt`、`md` 等值。
 见 [GOUI v0.8.2 迁移说明](https://github.com/golang-gui/goui/releases/tag/v0.8.2)。
 
-发布完成后可运行以下命令升级。
+运行以下命令升级。
 
 ```sh
 go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.1
 ```
 
-候选在 Linux amd64、Windows amd64 和 macOS arm64 上各通过 2,380 个测试及子测试，
+本版本在 Linux amd64、Windows amd64 和 macOS arm64 上各通过 2,380 个测试及子测试，
 原生窗口合计 64 组。Windows 微软拼音和 macOS 简体拼音均通过聚焦只读切换检查。
-见[候选验证记录](PlanReleaseV061.md)。
+见[发布与验证记录](PlanReleaseV061.md)。
 
 ## English
 
-SourceView v0.6.1 requires Go 1.24 or later and GOUI v0.8.2. It ships the MIT-licensed
-Go library and source examples.
+Released on November 28, 2026. SourceView v0.6.1 requires Go 1.24 or later and GOUI v0.8.2.
+It ships the MIT-licensed Go library and source examples.
 
 - Fixed text flicker when resizing a window or dragging a divider with word wrap enabled.
   The previous text stays visible while layout for the new width is prepared. Editing and input
@@ -45,6 +45,6 @@ filters or declarative command scopes directly should migrate from `FileFilter.P
 `Extensions` and from `ui.CommandGroup` to `ui.CommandScope`. Use bare extensions such as
 `txt` or `md`. See the [GOUI v0.8.2 migration notes](https://github.com/golang-gui/goui/releases/tag/v0.8.2).
 
-The candidate passed 2,380 tests and subtests on each of Linux amd64, Windows amd64 and macOS arm64,
+This release passed 2,380 tests and subtests on each of Linux amd64, Windows amd64 and macOS arm64,
 and 64 native-window configurations in total. Focused read-only transitions were also exercised with
-Microsoft Pinyin and macOS Simplified Pinyin. See the [candidate verification record](PlanReleaseV061.md).
+Microsoft Pinyin and macOS Simplified Pinyin. See the [verification record](PlanReleaseV061.md).

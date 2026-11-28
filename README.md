@@ -8,24 +8,19 @@ GOUI SourceView brings source code editing to [GOUI](https://github.com/golang-g
 applications, with syntax highlighting, completion, matching brackets, and Modern
 light/dark appearances. It supports both imperative and declarative integration.
 
-The project is under active development. [v0.6.0](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.0)
-is available; see the [release notes](doc/ReleaseV060.md) for changes and migration.
-
-The v0.6.1 candidate uses GOUI v0.8.2. A local GOUI checkout is optional.
-See the [candidate release notes](doc/ReleaseV061.md).
-The installation below applies to released v0.6.0 with GOUI v0.8.0.
+[v0.6.1](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.1) fixes wrapped text
+flickering during resize, native typing after a read-only transition, and viewport jumps after scrolling.
+See the [release notes](doc/ReleaseV061.md).
 
 ## Installation
 
-Requires Go 1.24 or newer and GOUI v0.8.0, which Go downloads automatically.
-A separate GOUI checkout or workspace is optional for development. The dependency
-includes the typed input, Surface and shared transient contracts used here;
-see the [upgrade record](doc/PlanGOUIV080.md).
+Requires Go 1.24 or newer. Go downloads GOUI v0.8.2 automatically.
+A separate GOUI checkout or workspace is optional for development.
 
-Install v0.6.0:
+Install v0.6.1.
 
 ```sh
-go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.0
+go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.1
 ```
 
 Import the imperative API from its subpackage:

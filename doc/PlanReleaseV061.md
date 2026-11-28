@@ -1,7 +1,8 @@
-# SourceView v0.6.1 发布准备
+# SourceView v0.6.1 发布记录
 
-日期为 2026-11-28。交付内容为 MIT 许可的 Go 库及源码示例。
-参见[双语发布说明](ReleaseV061.md)与[发布流程](Release.md)。
+2026-11-28 正式发布 MIT 许可的 Go 库及源码示例。见
+[GitHub Release](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.1)、
+[双语发布说明](ReleaseV061.md)和[发布流程](Release.md)。
 
 ## 候选范围
 
@@ -12,7 +13,7 @@
   直接依赖正式 GOUI v0.8.2（`9b6ad4a8`）。工作区外构建，用户未跟踪文件留在原检出。
 - 本补丁包含调宽呈现、聚焦输入策略、滚动锚点和共享补全浮层修复。与 v0.6.0 相比，
   SourceView 的公开包路径与编辑 API 一致。GOUI 升级对宿主的影响见正式发布说明。
-- GitHub 当前 Latest 为 v0.6.0，远端 main 指向 `bc098fb`，是候选的祖先。
+- 准备阶段核对时，GitHub Latest 为 v0.6.0，远端 main 指向 `bc098fb`，是候选的祖先。
   准备开始时本地与远端均无 v0.6.1 标签，GitHub 无对应 Release 或 Draft。
   README 的安装命令指向当前公开可用的版本。
 
@@ -59,6 +60,21 @@ Linux 测试见 `linux/` 和 `matrix-results.json`，远端日志与窗口结果
 - 准备提交只变更 Markdown。最终归档重新比对所有非 Markdown 文件的哈希，并通过本地文件代理
   检查无 replace 的消费模块。最终提交与归档哈希见 `final-candidate.json`，可用于 GitHub 的
   双语正文见 `release-body.md`。
-- 正式发布前重新检查远端 main 与标签状态，核对候选提交，然后按[发布流程](Release.md)
-  推进 main、annotated tag 与 GitHub Draft。正式公开后的 Go proxy 和无 replace 消费方复验
-  使用公开标签。
+
+## 公开发布与消费验证
+
+- 主分支从 `bc098fb` 快进至已冻结提交 `898ec453fe9c1d01fb374ee40a0ef8aeb9be229f`，
+  推送后确认远端 main 一致。最终归档含 583 个文件，SHA-256 为
+  `530d305f9af25dc0d820df3dc1b834e95a77d128d7b95ceb55c0153cd55a8496`。
+  所有 452 个非 Markdown 文件与三端验收归档一致。
+- 签注标签 `v0.6.1` 的对象为 `b814d67793b5a81ffbab2d594ff1c452dda0cbce`，远端解析到冻结提交。
+  核对 Draft 的双语正文、目标提交和零手工附件后，于 `2026-11-28T03:04:04Z` 公开为 Latest。
+- 全新模块缓存使用 `GOWORK=off GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org`。
+  首次下载通过，Go proxy 返回的标签与提交和 GitHub 一致。模块校验值为
+  `h1:ceSkEh/TD70OXFCGV74nwnnhwWrWNMHu3BEFPyz/FqI=`，与隔离缓存中的候选试装结果一致。
+- 独立消费模块用安装文档中的 `go get` 取回公开包。确认选用 GOUI v0.8.2，模块图无 replace，
+  mod verify、tidy、构建和运行通过。实际导入 sourceview、ui、language、scheme，
+  正文编辑、撤销及保存点行为通过断言。
+
+发布证据位于 `/tmp/sourceview-v061-publish-I741UZjj`，包括 `draft.json`、`release.json`、`remote-tag.txt`
+以及 `public-checks/` 下的模块来源、命令、退出码与消费方运行日志。

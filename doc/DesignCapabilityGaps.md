@@ -22,7 +22,7 @@ SourceView 是供应用嵌入的基础代码编辑器。优先完整、稳定的
 - 查找替换、正则、跨行查询、选区范围、行标记、Minimap、外部前景高亮及补全刷新。
 - 普通补全列表与默认关闭的宿主提供型单行/多行影子建议；Tab 整段接受、Esc 清除、单次撤销。
 - Basic/Modern、亮暗主题和内置界面本地化；补全输入、水平滚动和全文替换的专项修正。
-- 当前开发检出还包含调宽期间的完整画面保留；见[呈现验收](PlanResizePresentation.md)，不倒写为 v0.6.0 已发布能力。
+- v0.6.1 支持调宽期间保留完整画面。见[呈现验收](PlanResizePresentation.md)。
 
 折叠按当前已确认的通用规则维护实际样本问题，不再按语言名称扩展深层语法解析。
 内联建议已随 v0.5.0 发布，不能继续把它整体列为未来功能。
@@ -30,15 +30,15 @@ SourceView 是供应用嵌入的基础代码编辑器。优先完整、稳定的
 ## GOUI 接入与验证缺口
 
 当前依赖为正式 GOUI v0.8.2（`9b6ad4a8`）。接入依据见 [11 月 25 日记录](PlanGOUIUpdate20261125.md)。
-正式版的验证结果与适用平台见 [v0.8.2 回归记录](PlanGOUIV082.md)。
+正式版的验证结果与适用平台见 [v0.6.1 发布记录](PlanReleaseV061.md)。
 
 | 项目 | GOUI 当前状态与证据 | SourceView 接入与剩余缺口 |
 | --- | --- | --- |
 | 依赖可解析 | SharedPopover / PopoverTarget 已包含于 v0.8.1，当前模块依赖正式 v0.8.2 | 可关闭 Go 工作区独立构建 |
-| 聚焦只读切换 | `2615dbc9`：RefreshInputMethod 重查当前焦点的 IMContext，同一上下文不重置组合 | 接回配套分支的 SetReadOnly 刷新与原生键入检查；本轮 Linux 键入不替代 Windows/macOS 或真实 CJK 验收 |
+| 聚焦只读切换 | `2615dbc9`：RefreshInputMethod 重查当前焦点的 IMContext，同一上下文不重置组合 | SetReadOnly 使用刷新契约。v0.6.1 已验证 Linux 原生键入和 Windows/macOS 系统拼音 |
 | 新滚动意图被旧 Reveal 覆盖 | `8ce2a92b`：有效 SetScrollX/Y 表达新意图，同值或被钳制也取消旧 Reveal | 沿用 ScrollView 契约，不增加滚动偏移补偿；另修正 SourceView 冷滚动时仍保留旧视口锚点的失效漏洞，不将此漏洞归因于 GOUI |
 | 分隔条抢占相邻滚动条 | `9abf5001`：扩展抓取区参与既有手势竞争，子控件拖动优先 | 不再列为 SourceView 指针缺口，不为宿主分栏建立重复手势系统 |
-| 分数 clip、图片与曲线 | `2c71a8e4` 统一 Software 缩放采样，`865f4508` 修正小数裁剪，`74cf0eef` 对齐样式轮廓，`a94db3d9` 对齐原尺寸位图，`cde94623` / `0d78bcc1` 修正 Direct2D 曲线 | 测试 Painter 已支持 SnapRect。正式版回归覆盖 Minimap 与图片绘制。Direct2D 原生运行待验证 |
+| 分数 clip、图片与曲线 | `2c71a8e4` 统一 Software 缩放采样，`865f4508` 修正小数裁剪，`74cf0eef` 对齐样式轮廓，`a94db3d9` 对齐原尺寸位图，`cde94623` / `0d78bcc1` 修正 Direct2D 曲线 | 测试 Painter 已支持 SnapRect。v0.6.1 窗口回归覆盖 Direct2D 外框和 Minimap，以及 Linux 独立图片像素用例 |
 | 嵌套浮层缓存 | `0e294d97`：Surface / Popover 各自拥有子呈现缓存 | 增加浮层内补全、菜单、旧目标和内容卸载/复用/窗口销毁回归；不写成 Popover 原生 IME 支持 |
 | 菜单关闭后操作丢失 | `7038f37d` / `f6d74779`：先释放模态输入，保留所选动作并核对身份和可用性 | 保留 SourceView 会话校验和正常菜单事件路径；不直接调用 Action 代替输入回归 |
 | 文件筛选 | `0a507e8a`：GUI 使用无点、无通配符的 Extensions，平台转换由 GUI 负责；`b2543994` 修正 Portal 关闭 | 宿主按新契约配置，不增加编辑内核 API；本轮未运行三端原生文件对话框 |

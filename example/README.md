@@ -8,25 +8,22 @@ The examples use Modern and request
 
 ## Setup / 环境准备
 
-This development checkout uses GOUI v0.8.2. The released SourceView v0.6.0 examples
-use GOUI v0.8.0. Both can run without a separate GOUI checkout or workspace.
-See the [upgrade and regression results](../doc/PlanGOUIV082.md).
+The SourceView v0.6.1 examples use GOUI v0.8.2. They can run without a separate
+GOUI checkout or workspace. See the [release and verification record](../doc/PlanReleaseV061.md).
 
-当前开发检出使用 GOUI v0.8.2，SourceView v0.6.0 发行版示例使用 GOUI v0.8.0。
-两个版本均可独立运行示例。见[升级与回归记录](../doc/PlanGOUIV082.md)。
+SourceView v0.6.1 示例使用 GOUI v0.8.2，支持独立构建运行。
+见[发布与验收记录](../doc/PlanReleaseV061.md)。
 
 Requires Go 1.24 or newer and GOUI's [desktop runtime dependencies](https://github.com/golang-gui/goui#platforms-and-dependencies).
 Use `GOWORK=off` to build with the dependency declared in the module.
 
 需要 Go 1.24 或更新版本及 GOUI 的桌面运行依赖。用 `GOWORK=off` 按模块声明的版本构建。
 
-SourceView v0.6.0 uses `github.com/golang-gui/goui-sourceview/sourceview` for the
-imperative API. The `ui`, `language` and `scheme` paths are unchanged. Applications
-can use the published module without a workspace; see the [release notes](../doc/ReleaseV060.md).
+Import the imperative API from `github.com/golang-gui/goui-sourceview/sourceview`.
+The `ui`, `language` and `scheme` paths are unchanged. See the [release notes](../doc/ReleaseV061.md).
 
-SourceView v0.6.0 的命令式入口为 `github.com/golang-gui/goui-sourceview/sourceview`，
-`ui`、`language` 和 `scheme` 路径保持不变。应用可直接使用发布模块，无需工作区，
-迁移见[发布说明](../doc/ReleaseV060.md)。
+命令式入口为 `github.com/golang-gui/goui-sourceview/sourceview`，
+`ui`、`language` 和 `scheme` 路径保持不变。见[发布说明](../doc/ReleaseV061.md)。
 
 ## Run / 启动
 

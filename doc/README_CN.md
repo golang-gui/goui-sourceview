@@ -7,22 +7,17 @@
 GOUI SourceView 为 [GOUI](https://github.com/golang-gui/goui) 应用提供源码编辑能力，
 支持语法高亮、补全、括号匹配及 Modern 亮暗外观，可通过命令式或声明式方式接入。
 
-项目正在开发中。[v0.6.0](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.0) 已发布，
-变更与迁移方式见[发布说明](ReleaseV060.md)。
-
-v0.6.1 候选使用正式 GOUI v0.8.2，本地 GOUI 检出与工作区均为可选。
-下方安装指引对应已发布的 SourceView v0.6.0 与 GOUI v0.8.0。见 [v0.6.1 候选说明](ReleaseV061.md)。
+[v0.6.1](https://github.com/golang-gui/goui-sourceview/releases/tag/v0.6.1) 已发布，
+修复自动换行调宽时的正文闪烁、只读切换后的键入和滚动后的视口跳转。见[发布说明](ReleaseV061.md)。
 
 ## 安装
 
-需要 Go 1.24 或更新版本，以及由 Go 自动下载的 GOUI v0.8.0。
-该正式版包含当前使用的类型化输入、Surface 和共享瞬态面接口，无需另行检出 GOUI
-或创建双仓工作区即可构建本仓。版本与验证见[升级记录](PlanGOUIV080.md)。
+需要 Go 1.24 或更新版本。Go 会自动下载 GOUI v0.8.2，本地 GOUI 检出与工作区均为可选。
 
-安装 v0.6.0：
+安装 v0.6.1。
 
 ```sh
-go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.0
+go get github.com/golang-gui/goui-sourceview/sourceview@v0.6.1
 ```
 
 命令式 API 从子包导入：
